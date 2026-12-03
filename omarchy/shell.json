@@ -16,7 +16,7 @@
           "type": "qml",
           "source": "~/.config/omarchy/bar/modules/day-colored-command.qml",
           "dayColor": "#f38ba8",
-          "exec": "/usr/bin/python3 ~/.config/waybar/way_calendar.py",
+          "exec": "/usr/bin/python3 ~/.config/waybar/way_calendar.py | jq -c '{text}'",
           "interval": 60,
           "onClick": "/usr/bin/python3 ~/.config/waybar/way_calendar.py 1"
         },
