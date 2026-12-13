@@ -5,6 +5,7 @@ Identidade visual B0DE (logo + amarelo `#ffcc00` sobre preto `#000000`) no bootl
 ## Arquivos
 - `apply_theme.sh`: aplica o tema de boot (logo e fundo preto no Plymouth/SDDM via `omarchy plymouth set`, fundo do console do Plymouth e cores no `/boot/limine.conf`) e regenera o initramfs.
 - `bode-boot-theme.hook`: hook de `post-update` que reaplica o tema quando um `omarchy update` volta os arquivos do pacote `omarchy-settings` para o padrão. Só pede sudo se algo tiver sido sobrescrito.
+- `bode-plymouth.sh`: no Omarchy 4.6+ (que removeu o `omarchy-plymouth-set`) gera as imagens do Plymouth com o ImageMagick: logo B0DE, fundo preto, campo de senha/cadeado/bolinhas em amarelo e barra de carregamento com trilha cinza escuro e preenchimento amarelo. `--check` só confere e `--build DIR` gera numa pasta para pré-visualizar, sem sudo. O `apply_theme.sh` e o hook chamam esse script quando o `omarchy-plymouth-set` não existe.
 - `logo-bode.png`: a logo usada no boot, no login e no terminal.
 
 ## Como instalar em uma máquina nova
