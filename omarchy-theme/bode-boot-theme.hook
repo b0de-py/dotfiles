@@ -18,18 +18,24 @@ APPLIED=${XDG_STATE_HOME:-$HOME/.local/state}/bode-boot-theme/logo.png
 
 rebuild=false
 
-if [[ ! -f $APPLIED ]] || ! cmp -s "$APPLIED" "$THEME/logo.png"; then
-  echo "Tema de boot B0DE sobrescrito; reaplicando logo e cores no Plymouth/SDDM..."
-  # Já regenera as imagens de boot.
-  omarchy-plymouth-set 000000 ffcc00 "$LOGO"
-  install -D -m 644 "$THEME/logo.png" "$APPLIED"
-fi
+if ! command -v omarchy-plymouth-set >/dev/null; then
+  # Omarchy 4.6+: o bode-plymouth.sh gera as imagens, compara com o instalado,
+  # reaplica o que mudou e refaz o initramfs. Só pede sudo se algo diferir.
+  "$(dirname "$LOGO")/bode-plymouth.sh"
+else
+  if [[ ! -f $APPLIED ]] || ! cmp -s "$APPLIED" "$THEME/logo.png"; then
+    echo "Tema de boot B0DE sobrescrito; reaplicando logo e cores no Plymouth/SDDM..."
+    # Já regenera as imagens de boot.
+    omarchy-plymouth-set 000000 ffcc00 "$LOGO"
+    install -D -m 644 "$THEME/logo.png" "$APPLIED"
+  fi
 
-# Fundo das mensagens de texto do boot (Esc no Plymouth); o omarchy-plymouth-set não mexe nele.
-if ! grep -q '^ConsoleLogBackgroundColor=0x000000$' "$THEME/omarchy.plymouth"; then
-  echo "Fundo do console do Plymouth sobrescrito; deixando preto..."
-  sudo sed -i 's/^ConsoleLogBackgroundColor=.*/ConsoleLogBackgroundColor=0x000000/' "$THEME/omarchy.plymouth"
-  rebuild=true
+  # Fundo das mensagens de texto do boot (Esc no Plymouth); o omarchy-plymouth-set não mexe nele.
+  if ! grep -q '^ConsoleLogBackgroundColor=0x000000$' "$THEME/omarchy.plymouth"; then
+    echo "Fundo do console do Plymouth sobrescrito; deixando preto..."
+    sudo sed -i 's/^ConsoleLogBackgroundColor=.*/ConsoleLogBackgroundColor=0x000000/' "$THEME/omarchy.plymouth"
+    rebuild=true
+  fi
 fi
 
 if grep -E '^interface_help_color(_bright)?:' /boot/limine.conf | grep -vq 'ffcc00'; then

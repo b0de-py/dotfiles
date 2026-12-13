@@ -20,12 +20,17 @@ for file in "$LOGO" "$LIMINE_CONF" "$THEME/omarchy.plymouth"; do
     fi
 done
 
-echo "Aplicando logo e fundo preto no Plymouth e no SDDM..."
-omarchy-plymouth-set 000000 ffcc00 "$LOGO"
-install -D -m 644 "$THEME/logo.png" "$APPLIED"
-
-# Fundo das mensagens de texto do boot (Esc no Plymouth); o omarchy-plymouth-set não mexe nele.
-sudo sed -i 's/^ConsoleLogBackgroundColor=.*/ConsoleLogBackgroundColor=0x000000/' "$THEME/omarchy.plymouth"
+echo "Aplicando logo, fundo preto e barra amarela no Plymouth..."
+if command -v omarchy-plymouth-set >/dev/null; then
+    # Omarchy até o 4.5: a ferramenta do próprio Omarchy gera as imagens.
+    omarchy-plymouth-set 000000 ffcc00 "$LOGO"
+    install -D -m 644 "$THEME/logo.png" "$APPLIED"
+    # Fundo das mensagens de texto do boot (Esc no Plymouth); o omarchy-plymouth-set não mexe nele.
+    sudo sed -i 's/^ConsoleLogBackgroundColor=.*/ConsoleLogBackgroundColor=0x000000/' "$THEME/omarchy.plymouth"
+else
+    # Omarchy 4.6+: gera as imagens com o ImageMagick e já recompõe o initramfs.
+    "$SCRIPT_DIR/bode-plymouth.sh"
+fi
 
 echo "Aplicando as cores do Limine (amarelo: ffcc00 e fundo preto: 000000)..."
 sudo sed -i -E \
