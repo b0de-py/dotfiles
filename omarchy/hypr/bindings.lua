@@ -14,11 +14,11 @@ o.bind("SUPER + SHIFT + W", "Typora", { launch = "typora --enable-wayland-ime" }
 hl.unbind("SUPER + SHIFT + A") -- was: ChatGPT
 o.bind("SUPER + SHIFT + A", "Gemini", { webapp = "https://gemini.google.com" })
 
--- Teams e Spotify aparecem e somem como no dock (minimizar/trazer para o workspace atual).
+-- Teams e Spotify descem por cima do workspace atual e sobem de volta (workspace especial).
 hl.unbind("SUPER + SHIFT + T") -- was: Activity (btop)
-o.bind("SUPER + SHIFT + T", "Teams", os.getenv("HOME") .. "/.config/hypr/toggle-app.sh teams-for-linux teams-for-linux")
+o.bind("SUPER + SHIFT + T", "Teams", os.getenv("HOME") .. "/.config/hypr/toggle-app.sh teams teams-for-linux teams-for-linux")
 hl.unbind("SUPER + SHIFT + M") -- was: Music
-o.bind("SUPER + SHIFT + M", "Music", os.getenv("HOME") .. "/.config/hypr/toggle-app.sh Spotify /usr/bin/spotify")
+o.bind("SUPER + SHIFT + M", "Music", os.getenv("HOME") .. "/.config/hypr/toggle-app.sh spotify Spotify /usr/bin/spotify")
 
 -- Misc: open the shell's Bluetooth/Audio panels (replace bluetui/wiremix).
 o.bind("SUPER + B", "Bluetooth", "omarchy-shell shell toggle omarchy.bluetooth")
