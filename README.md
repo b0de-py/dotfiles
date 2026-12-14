@@ -12,7 +12,8 @@ dotfiles/
 │   │   ├── hyprland.lua          # Window rules (opacidade por app)
 │   │   ├── input.lua             # Teclado (us intl) e touchpad
 │   │   ├── looknfeel.lua         # Aparência geral (rounding)
-│   │   └── monitors.lua          # Configuração dos monitores
+│   │   ├── monitors.lua          # Configuração dos monitores
+│   │   └── toggle-app.sh         # Teams e Spotify em drop-down (SUPER+SHIFT+T / M)
 │   ├── shell.json                # Layout da barra do shell do Omarchy
 │   ├── shell.toml                # Overrides do shell (fonte da barra)
 │   ├── bar/modules/              # Módulos QML da barra
@@ -88,8 +89,10 @@ omarchy pkg aur add blesh-git
 ### Hyprland
 
 ```bash
-cp omarchy/hypr/*.lua ~/.config/hypr/
+cp omarchy/hypr/*.lua omarchy/hypr/toggle-app.sh ~/.config/hypr/
 ```
+
+O `toggle-app.sh` é usado pelos atalhos SUPER+SHIFT+T (Teams) e SUPER+SHIFT+M (Spotify): cada app mora num workspace especial próprio (`special:teams`, `special:spotify`), em tiling ocupando a tela, e desce por cima do workspace atual e sobe de volta sem trocar de workspace. Sem janela, abre o app (as window rules do `hyprland.lua` mandam ele pro especial).
 
 O `bindings.lua` termina com `pcall(require, "hypr.private")`, que carrega `~/.config/hypr/private.lua` se ele existir. Lá ficam atalhos e window rules pessoais que não vão pra este repo (o repo privado de automações instala esse arquivo). Sem ele, nada quebra.
 

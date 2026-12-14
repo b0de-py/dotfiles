@@ -32,3 +32,7 @@ require("default.hypr.toggles")
 o.window("^(vivaldi-stable)$", { opaque = true })
 o.window("^(teams-for-linux)$", { opaque = true })
 o.window("^(vivaldi-x.com__-Default)$", { opaque = true })
+
+-- Teams e Spotify abrem nos seus workspaces especiais (SUPER + SHIFT + T / M).
+o.window("^(teams-for-linux)$", { workspace = "special:teams" })
+o.window("^(Spotify|spotify)$", { workspace = "special:spotify" })
