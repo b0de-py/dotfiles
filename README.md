@@ -13,6 +13,7 @@ dotfiles/
 │   │   ├── input.lua             # Teclado (us intl) e touchpad
 │   │   ├── looknfeel.lua         # Aparência geral (rounding)
 │   │   ├── monitors.lua          # Configuração dos monitores
+│   │   └── toggle-app.sh         # Mostra/esconde Teams e Spotify (SUPER+SHIFT+T / M)
 │   ├── shell.json                # Layout da barra do shell do Omarchy
 │   ├── shell.toml                # Overrides do shell (fonte da barra)
 │   ├── bar/modules/              # Módulos QML da barra
