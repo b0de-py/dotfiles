@@ -14,6 +14,9 @@ SCRIPT_DIR=$(dirname "$(realpath "$0")")
 LOGO=${BODE_LOGO:-$SCRIPT_DIR/logo-bode.png}
 THEME=${BODE_PLYMOUTH_THEME:-/usr/share/plymouth/themes/omarchy}
 
+# shellcheck source=bode-boot-lib.sh
+source "$SCRIPT_DIR/bode-boot-lib.sh"
+
 FG=ffcc00      # amarelo B0DE
 BG=000000      # fundo preto
 TRACK=303030   # trilha da barra (cinza escuro)
@@ -85,9 +88,5 @@ for f in "${diffs[@]}"; do
 done
 
 echo "Atualizando as imagens de boot (initramfs)..."
-if command -v limine-mkinitcpio >/dev/null; then
-  sudo limine-mkinitcpio
-else
-  sudo mkinitcpio -P
-fi
+bode_rebuild_boot_images
 echo "Pronto. A barra e a tela de senha mudam no próximo boot."

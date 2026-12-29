@@ -1,7 +1,7 @@
 #!/bin/bash
 # Reaplica o tema de boot B0DE (logo + fundo preto no Plymouth/SDDM e cores no
-# Limine) quando uma atualização volta os arquivos do pacote omarchy-settings
-# para o padrão do Omarchy.
+# Limine, se ele estiver em uso) quando uma atualização volta os arquivos do
+# pacote omarchy-settings para o padrão do Omarchy.
 #
 # Instalação (roda no fim de todo `omarchy update`):
 #   omarchy hook install post-update ~/codes/github/dotfiles/omarchy-theme/bode-boot-theme.hook
@@ -10,15 +10,20 @@
 set -euo pipefail
 
 LOGO=$HOME/codes/github/dotfiles/omarchy-theme/logo-bode.png
-THEME=/usr/share/plymouth/themes/omarchy
+THEME=${BODE_PLYMOUTH_THEME:-/usr/share/plymouth/themes/omarchy}
+LIMINE_CONF=${BODE_LIMINE_CONF:-/boot/limine.conf}
 # Cópia da logo já processada pelo omarchy-plymouth-set, para comparar com a instalada.
 APPLIED=${XDG_STATE_HOME:-$HOME/.local/state}/bode-boot-theme/logo.png
 
 [[ -f $LOGO ]] || exit 0
 
+# O hook roda de uma cópia em ~/.config/omarchy/hooks; as funções vêm do repo.
+# shellcheck source=bode-boot-lib.sh
+source "$(dirname "$LOGO")/bode-boot-lib.sh"
+
 rebuild=false
 
-if ! command -v omarchy-plymouth-set >/dev/null; then
+if ! bode_has_plymouth_set; then
   # Omarchy 4.6+: o bode-plymouth.sh gera as imagens, compara com o instalado,
   # reaplica o que mudou e refaz o initramfs. Só pede sudo se algo diferir.
   "$(dirname "$LOGO")/bode-plymouth.sh"
@@ -38,16 +43,16 @@ else
   fi
 fi
 
-if grep -E '^interface_help_color(_bright)?:' /boot/limine.conf | grep -vq 'ffcc00'; then
-  echo "Cores de ajuda do Limine sobrescritas; reaplicando..."
-  sudo sed -i -E 's/^(interface_help_color(_bright)?): .*/\1: ffcc00/' /boot/limine.conf
-  sudo limine-enroll-config
+if bode_boot_uses limine; then
+  if [[ ! -r $LIMINE_CONF ]]; then
+    echo "Não consegui ler $LIMINE_CONF sem sudo; as cores do Limine não foram conferidas."
+  elif grep -E '^interface_help_color(_bright)?:' "$LIMINE_CONF" | grep -vq 'ffcc00'; then
+    echo "Cores de ajuda do Limine sobrescritas; reaplicando..."
+    sudo sed -i -E 's/^(interface_help_color(_bright)?): .*/\1: ffcc00/' "$LIMINE_CONF"
+    sudo limine-enroll-config
+  fi
 fi
 
 if $rebuild; then
-  if command -v limine-mkinitcpio >/dev/null; then
-    sudo limine-mkinitcpio
-  else
-    sudo mkinitcpio -P
-  fi
+  bode_rebuild_boot_images
 fi
