@@ -67,15 +67,6 @@
           "id": "fnzs.tray"
         },
         {
-          "id": "omarchy.bluetooth"
-        },
-        {
-          "id": "omarchy.network"
-        },
-        {
-          "id": "omarchy.audio"
-        },
-        {
           "id": "cpu-detailed",
           "type": "qml",
           "source": "~/.config/omarchy/bar/modules/colored-command.qml",
@@ -89,12 +80,24 @@
             "warning": "#fab387",
             "critical": "#f38ba8"
           }
+        }
+      ],
+      "tray": [
+        {
+          "id": "omarchy.bluetooth"
+        },
+        {
+          "id": "omarchy.network"
+        },
+        {
+          "id": "omarchy.audio"
         },
         {
           "id": "omarchy.monitor"
         },
         {
-          "id": "omarchy.power"
+          "id": "omarchy.power",
+          "showPercentage": true
         }
       ]
     },
