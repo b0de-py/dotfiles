@@ -23,7 +23,7 @@ dotfiles/
 │   ├── plugins/fnzs.tray/        # Clone do tray com a setinha colada no Bluetooth
 │   ├── plugins/fnzs.clock/       # Clone do relógio: segundos e cor por período (manhã/tarde/noite)
 │   └── branding/                 # Logo B0DE (about.png/about.txt) e screensaver
-├── omarchy-theme/                # Tema de boot B0DE (Limine/Plymouth/SDDM) + hook
+├── omarchy-theme/                # Tema de boot B0DE (Plymouth/SDDM e, se em uso, Limine) + hook
 ├── bash/ff-logo.sh               # fastfetch com a logo em sixel ao abrir o terminal
 ├── fastfetch/                    # Configs compactas do fastfetch (janelas menores)
 ├── fcitx5/profile                # Layout de teclado us-intl no fcitx5
@@ -49,7 +49,7 @@ O upgrade para o Quattro (4.x) troca muita coisa de lugar. Antes de começar, sa
 | `~/.config/mimeapps.list` | navegador padrão volta para o Chromium | [Navegador padrão](#navegador-padrão-vivaldi) |
 | `~/.config/xdg-terminals.list` | apagado (era o ghostty); o padrão vira o **foot** | nada: a logo em imagem do terminal só funciona no foot |
 | `~/.config/walker`, `mako`, `swayosd` | movidos para `.bak`; o shell do Omarchy faz o papel deles | nada |
-| tema de boot (Plymouth/SDDM/Limine) | volta para a logo do Omarchy | [omarchy-theme](omarchy-theme/README.md) |
+| tema de boot (Plymouth/SDDM e, se em uso, Limine) | volta para a logo do Omarchy | [omarchy-theme](omarchy-theme/README.md) |
 | layout do teclado | o fcitx5 sobe com `us` sem acentos | [Teclado](#teclado-fcitx5) |
 
 Os `.bak` ficam na máquina; nada é apagado. Na ordem:
@@ -65,7 +65,7 @@ Os `.bak` ficam na máquina; nada é apagado. Na ordem:
    ```
 
 6. Siga o README do [automations](https://github.com/b0de-py/automations) (repo privado) para a parte pessoal: atalhos do trabalho, clima de casa, hábitos e timers.
-7. Reinicie para ver o boot e o login com a logo B0DE.
+7. Reinicie para ver o tema de boot B0DE (no Omarchy 4.6+ há [limites](omarchy-theme/README.md#limine-ou-systemd-boot)).
 
 ## Como aplicar em uma nova máquina
 
