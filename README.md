@@ -205,8 +205,23 @@ mkdir -p ~/.config/yamllint && cp yamllint/config ~/.config/yamllint/config
 O upgrade para o Quattro volta o navegador padrão para o Chromium, e o `omarchy default browser` não lista o Vivaldi. Defina direto pelo XDG:
 
 ```bash
-xdg-settings set default-web-browser vivaldi-stable.desktop
-xdg-mime default vivaldi-stable.desktop x-scheme-handler/mailto
+env -u BROWSER XDG_CURRENT_DESKTOP= xdg-settings set default-web-browser vivaldi-stable.desktop
+```
+
+```bash
+XDG_CURRENT_DESKTOP= xdg-mime default vivaldi-stable.desktop x-scheme-handler/mailto
+```
+
+No 4.6 os links passam primeiro pelo `omarchy-browser.desktop`, que abre o navegador escolhido no `~/.config/mimeapps.list`. Sem o `env`, o `xdg-settings` falha no meio e anota o próprio `omarchy-browser.desktop` no lugar do Vivaldi.
+
+Para conferir, o primeiro comando deve responder `vivaldi-stable.desktop`, e o segundo deve abrir a página no Vivaldi:
+
+```bash
+omarchy-cmd-default-browser
+```
+
+```bash
+xdg-open https://example.com
 ```
 
 ## Detalhes das customizações
