@@ -1,0 +1,49 @@
+import QtQuick
+import QtQuick.Shapes
+
+// B0DE-LOGO: a logo B0DE no lugar do nome Omarchy, na senha do disco, no login
+// e na tela final do boot. Gerado pelo gerar-logo.py; não edite à mão.
+//
+// Mesma interface do arquivo original: a caixa de 810x190 (81x19), que quem usa
+// redimensiona, e a propriedade `color`. A logo tem outra proporção, então fica
+// centralizada na caixa, com a altura dela.
+Item {
+  id: logo
+
+  property color color
+
+  width: 810
+  height: 190
+
+  readonly property size grid: Qt.size(@WIDTH@, @HEIGHT@)
+  readonly property real unit: Math.min(width / grid.width, height / grid.height)
+
+  readonly property var layers: [
+@LAYERS@
+  ]
+
+  Repeater {
+    model: logo.layers
+
+    Shape {
+      required property var modelData
+
+      // Em pixel inteiro, para as bordas não borrarem.
+      x: Math.round((logo.width - width) / 2)
+      y: Math.round((logo.height - height) / 2)
+      width: logo.grid.width * logo.unit
+      height: logo.grid.height * logo.unit
+
+      ShapePath {
+        fillColor: Qt.rgba(logo.color.r * modelData.shade, logo.color.g * modelData.shade, logo.color.b * modelData.shade, 1)
+        strokeColor: "transparent"
+        fillRule: ShapePath.OddEvenFill
+        scale: Qt.size(logo.unit, logo.unit)
+
+        PathSvg {
+          path: modelData.path
+        }
+      }
+    }
+  }
+}
