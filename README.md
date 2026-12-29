@@ -20,7 +20,7 @@ dotfiles/
 │   │   ├── ai-usage.qml          # Claude + Antigravity (gaveta no hover)
 │   │   ├── colored-command.qml   # Comando com cor por classe (CPU, clima)
 │   │   └── day-colored-command.qml # Calendário com o dia do mês colorido
-│   ├── plugins/fnzs.tray/        # Clone do tray com a setinha colada no Bluetooth
+│   ├── plugins/fnzs.tray/        # Clone do tray (base: Omarchy 4.6.3) com a setinha colada no Bluetooth
 │   ├── plugins/fnzs.clock/       # Clone do relógio: segundos e cor por período (manhã/tarde/noite)
 │   └── branding/                 # Logo B0DE (about.png/about.txt) e screensaver
 ├── omarchy-theme/                # Tema B0DE no boot, login e desligamento (Plymouth/SDDM, splash 4.6+, Limine) + hook

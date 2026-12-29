@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "fnzs.tray",
   "name": "My System tray",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "Omarchy",
   "description": "Status notifier items",
   "kinds": [
