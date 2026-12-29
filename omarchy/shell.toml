@@ -3,3 +3,18 @@
 [font]
 # Fonte 1px menor que o padrão (12); ícones e a altura da barra acompanham.
 base-size = 11
+
+[lock]
+# Tela de bloqueio em preto e amarelo B0DE com qualquer tema; o vermelho é só
+# para senha errada. O fundo da tela continua sendo o papel de parede.
+background = "#000000"
+background-alpha = 1.0
+text = "#ffcc00"
+placeholder = "#b38f00"
+text-error = "#ff4444"
+border = "#ffcc00"
+border-active = "#ffcc00"
+border-error = "#ff4444"
+border-alpha = 1.0
+selection = "#ffcc00"
+selection-alpha = 0.35

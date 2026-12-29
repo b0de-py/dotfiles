@@ -15,7 +15,7 @@ dotfiles/
 │   │   ├── monitors.lua          # Configuração dos monitores
 │   │   └── toggle-app.sh         # Teams e Spotify em drop-down (SUPER+SHIFT+T / M)
 │   ├── shell.json                # Layout da barra do shell do Omarchy
-│   ├── shell.toml                # Overrides do shell (fonte da barra)
+│   ├── shell.toml                # Overrides do shell (fonte da barra e tela de bloqueio)
 │   ├── bar/modules/              # Módulos QML da barra
 │   │   ├── ai-usage.qml          # Claude + Antigravity (gaveta no hover)
 │   │   ├── colored-command.qml   # Comando com cor por classe (CPU, clima)
@@ -23,7 +23,7 @@ dotfiles/
 │   ├── plugins/fnzs.tray/        # Clone do tray com a setinha colada no Bluetooth
 │   ├── plugins/fnzs.clock/       # Clone do relógio: segundos e cor por período (manhã/tarde/noite)
 │   └── branding/                 # Logo B0DE (about.png/about.txt) e screensaver
-├── omarchy-theme/                # Tema de boot B0DE (Plymouth/SDDM e, se em uso, Limine) + hook
+├── omarchy-theme/                # Tema B0DE no boot, login e desligamento (Plymouth/SDDM, splash 4.6+, Limine) + hook
 ├── bash/ff-logo.sh               # fastfetch com a logo em sixel ao abrir o terminal
 ├── fastfetch/                    # Configs compactas do fastfetch (janelas menores)
 ├── fcitx5/profile                # Layout de teclado us-intl no fcitx5

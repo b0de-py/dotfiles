@@ -1,0 +1,67 @@
+#!/bin/bash
+# Mantém o preto e amarelo B0DE nas telas de senha do disco e de login do
+# Omarchy 4.6+ e a logo B0DE na tela de desligar. O bode-splash.sh instala este
+# arquivo em /usr/local/lib/bode-splash (dono root); quem executa é o
+# bode-splash.service. Não recebe caminho nem cor de ninguém: é tudo fixo aqui.
+#
+#   bode-splash-apply           aplica o que estiver diferente (root)
+#   bode-splash-apply --check   só confere: código 0 se está tudo aplicado
+set -uo pipefail
+export PATH=/usr/bin
+
+BG=000000 FG=ffcc00 ACCENT=ffcc00 ERROR=ff4444
+
+LOGO=/usr/local/lib/bode-splash/shutdown.png
+LOGIN_DIR=/var/lib/omarchy/login
+WRITER=/usr/bin/omarchy-theme-set-splash-colors
+
+EXPECTED="background=#$BG"$'\n'"foreground=#$FG"$'\n'"accent=#$ACCENT"$'\n'"error=#$ERROR"
+
+# Tudo certo, sem o comentário que o Omarchy acrescenta quando a cópia da
+# partição de boot (tela da senha do disco) falha.
+colors_complete() { [[ -r $LOGIN_DIR/colors && $(<"$LOGIN_DIR/colors") == "$EXPECTED" ]]; }
+
+# Só as quatro cores, com ou sem o comentário.
+colors_ok() {
+  [[ $(grep -E '^(background|foreground|accent|error)=' "$LOGIN_DIR/colors" 2>/dev/null) == "$EXPECTED" ]]
+}
+
+logo_ok() { cmp -s "$LOGO" "$LOGIN_DIR/shutdown.png"; }
+
+if [[ ${1:-} == --check ]]; then
+  colors_complete && logo_ok
+  exit
+fi
+
+[[ -x $WRITER ]] || { echo "Este Omarchy não tem o $WRITER; nada a fazer."; exit 0; }
+
+staged=""
+trap '[[ -z $staged ]] || rm -f "$staged"' EXIT
+
+# Troca o arquivo de uma vez, para ninguém ler uma imagem pela metade.
+publish_logo() {
+  staged=$(mktemp "$LOGIN_DIR/.shutdown.png.XXXXXXXX") &&
+    cat "$LOGO" >"$staged" && chmod 0644 "$staged" &&
+    mv -fT "$staged" "$LOGIN_DIR/shutdown.png" && staged=""
+}
+
+# O systemd não vigia o arquivo enquanto este serviço roda. Por isso, depois de
+# mexer, espera um instante e confere de novo: pega uma segunda troca de tema
+# feita logo em seguida.
+status=0
+if ! colors_complete; then
+  # Uma tentativa por execução: se a partição de boot continuar falhando, o
+  # serviço termina com erro em vez de insistir; o próximo boot tenta de novo.
+  "$WRITER" "$BG" "$FG" "$ACCENT" "$ERROR" || status=1
+fi
+for _ in 1 2 3 4 5; do
+  if colors_ok && logo_ok; then exit "$status"; fi
+  # O comando do Omarchy também regrava o shutdown.png com o ícone dele, então
+  # a logo vem sempre depois.
+  colors_ok || "$WRITER" "$BG" "$FG" "$ACCENT" "$ERROR" || status=1
+  logo_ok || publish_logo || status=1
+  sleep 1
+done
+colors_ok && logo_ok && exit "$status"
+echo "Não consegui manter as cores e a logo B0DE em $LOGIN_DIR." >&2
+exit 1
