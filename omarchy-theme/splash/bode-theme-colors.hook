@@ -1,0 +1,43 @@
+#!/bin/bash
+# Preto e amarelo B0DE na tela final do boot, com qualquer tema. Ela lê as cores
+# splash_* do tema em uso, e trocar de tema refaz esse arquivo; por isso o
+# Omarchy chama este hook a cada troca. Não pede senha. O bode-splash.sh instala
+# em ~/.config/omarchy/hooks/theme-set.d/.
+#
+#   bode-theme-colors.hook [TEMA]   aplica no tema em uso
+#   bode-theme-colors.hook --undo   devolve as cores do tema em uso
+set -euo pipefail
+
+colors=$HOME/.local/state/omarchy/current/theme/colors.toml
+[[ -f $colors ]] || exit 0
+
+undo=0
+[[ ${1:-} != --undo ]] || undo=1
+
+# Troca o arquivo de uma vez; se ele for um link para o tema do usuário, só o
+# link é trocado.
+new=$(mktemp "$colors.XXXXXX")
+trap 'rm -f "$new"' EXIT
+
+awk -v undo="$undo" '
+  BEGIN {
+    if (!undo) {
+      print "# bode-splash: início"
+      print "splash_background = \"#000000\""
+      print "splash_foreground = \"#ffcc00\""
+      print "splash_accent = \"#ffcc00\""
+      print "splash_error = \"#ff4444\""
+      print "# bode-splash: fim"
+    }
+  }
+  /^# bode-splash: início$/ { ours = 1 }
+  ours { if (/^# bode-splash: fim$/) ours = 0; next }
+  { sub(/^# bode-splash, do tema: /, "") }
+  !undo && /^[ \t]*splash_(background|foreground|accent|error)[ \t]*=/ { printf "# bode-splash, do tema: " }
+  { print }
+' "$colors" >"$new"
+
+if ! cmp -s "$new" "$colors"; then
+  chmod 644 "$new"
+  mv -fT "$new" "$colors"
+fi

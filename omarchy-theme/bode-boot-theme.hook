@@ -23,6 +23,14 @@ source "$(dirname "$LOGO")/bode-boot-lib.sh"
 
 rebuild=false
 
+# Logo do splash do Omarchy (4.6+): os arquivos voltam antes, para uma só
+# remontagem das imagens de boot servir para tudo. O bode-splash.sh, no fim,
+# confere e refaz as imagens se ainda faltar.
+logo=$(dirname "$LOGO")/bode-logo.sh
+if [[ -x $logo ]]; then
+  "$logo" --files-only || echo "Aviso: a logo do splash do Omarchy não foi reaplicada (motivo acima)." >&2
+fi
+
 if ! bode_has_plymouth_set; then
   # Omarchy 4.6+: o bode-plymouth.sh gera as imagens, compara com o instalado,
   # reaplica o que mudou e refaz o initramfs. Só pede sudo se algo diferir.
@@ -57,9 +65,9 @@ if $rebuild; then
   bode_rebuild_boot_images
 fi
 
-# Cores do splash novo (4.6+) e logo do desligamento. Depois de instalado, quem
-# mantém é o bode-splash.path; aqui só confere e conserta se algo sumiu.
+# Logo e cores do splash novo (4.6+) e logo do desligamento. Quem mantém as cores
+# no dia a dia é o bode-splash.path; aqui só confere e conserta o que sumiu.
 splash=$(dirname "$LOGO")/bode-splash.sh
 if [[ -x $splash ]]; then
-  "$splash" || echo "Aviso: as cores do splash ou a logo do desligamento não foram conferidas (motivo acima)." >&2
+  "$splash" || echo "Aviso: a logo e as cores do splash ou a logo do desligamento não foram conferidas (motivo acima)." >&2
 fi

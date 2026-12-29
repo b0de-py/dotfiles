@@ -65,7 +65,7 @@ Os `.bak` ficam na máquina; nada é apagado. Na ordem:
    ```
 
 6. Siga o README do [automations](https://github.com/b0de-py/automations) (repo privado) para a parte pessoal: atalhos do trabalho, clima de casa, hábitos e timers.
-7. Reinicie para ver o tema de boot B0DE (no Omarchy 4.6+ há [limites](omarchy-theme/README.md#limine-ou-systemd-boot)).
+7. Reinicie para ver o tema de boot B0DE ([o que muda no Omarchy 4.6+](omarchy-theme/README.md#splash-login-e-desligamento-46)).
 
 ## Como aplicar em uma nova máquina
 
