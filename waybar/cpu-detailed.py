@@ -8,6 +8,8 @@ import time
 
 import os
 
+import re
+
 import sys
 
 from pathlib import Path
@@ -16,9 +18,15 @@ from pathlib import Path
 
 class CPUMonitor:
 
-    def __init__(self):
+    def __init__(self, hwmon_dir="/sys/class/hwmon", cpuinfo="/proc/cpuinfo"):
 
-        self.temp_cache = {"time": 0, "value": 0.0}
+        self.hwmon_dir = Path(hwmon_dir)
+
+        self.cpuinfo = Path(cpuinfo)
+
+        self.is_5800x = self.detect_5800x()
+
+        self.temp_cache = {"time": 0, "value": None}
 
         self.prev_stats = {}
 
@@ -81,54 +89,56 @@ class CPUMonitor:
 
 
     def get_temperature(self):
-
+        """Temperatura da CPU em °C, ou None se não houver sensor conhecido."""
         current_time = time.time()
-
         if current_time - self.temp_cache["time"] > 2:
-
-            try:
-
-                for hwmon in Path("/sys/class/hwmon").iterdir():
-
-                    if (hwmon / "name").exists() and "k10temp" in (hwmon / "name").read_text():
-
-                        temp_file = hwmon / "temp1_input"
-
-                        if temp_file.exists():
-
-                            self.temp_cache["value"] = float(temp_file.read_text()) / 1000.0
-
-                            self.temp_cache["time"] = current_time
-
-                            break
-
-            except: self.temp_cache["value"] = 40.0
-
+            self.temp_cache = {"time": current_time, "value": self.read_temperature()}
         return self.temp_cache["value"]
 
+    def read_temperature(self):
+        # k10temp é o sensor da AMD; coretemp, o da Intel.
+        for driver in ("k10temp", "coretemp"):
+            for hwmon in self.sensors():
+                try:
+                    if driver not in (hwmon / "name").read_text():
+                        continue
+                    temp_file = hwmon / "temp1_input"
+                    if driver == "coretemp":
+                        # O coretemp também tem um sensor por núcleo; vale o do
+                        # processador inteiro, quase sempre o temp1.
+                        for label in sorted(hwmon.glob("temp*_label")):
+                            if label.read_text().startswith("Package id"):
+                                temp_file = label.with_name(label.name.replace("_label", "_input"))
+                                break
+                    return float(temp_file.read_text()) / 1000.0
+                except (OSError, ValueError):
+                    continue
+        return None
 
+    def sensors(self):
+        try:
+            return sorted(self.hwmon_dir.iterdir())
+        except OSError:
+            return []
 
     def get_power(self, total_pct):
+        """Consumo em watts lido do sensor. Sem sensor, estima só no Ryzen 7
+        5800X, para o qual a conta foi feita; nas outras CPUs devolve None."""
+        for hwmon in self.sensors():
+            try:
+                return float((hwmon / "power1_input").read_text()) / 1000000.0
+            except (OSError, ValueError):
+                continue
+        if self.is_5800x:
+            # Idle (~30W) até Full Load (~105W-140W no 5800X)
+            return 30.0 + (total_pct * 0.75)
+        return None
 
-        """Tenta ler consumo real ou simula baseado no uso do Ryzen 5800X"""
-
+    def detect_5800x(self):
         try:
-
-            # Tenta caminhos comuns de drivers de energia no Arch
-
-            for hwmon in Path("/sys/class/hwmon").iterdir():
-
-                if (hwmon / "power1_input").exists():
-
-                    return float((hwmon / "power1_input").read_text()) / 1000000.0
-
-        except: pass
-
-        # Fallback dinâmico: Idle (~30W) até Full Load (~105W-140W no 5800X)
-
-        return 30.0 + (total_pct * 0.75)
-
-
+            return re.search(r"^model name.*\b5800X\b", self.cpuinfo.read_text(), re.M) is not None
+        except OSError:
+            return False
 
     def format_tooltip(self, total_pct, per_core_pct, temp, power):
 
@@ -138,7 +148,15 @@ class CPUMonitor:
 
         # Watts de volta no Tooltip aqui:
 
-        tooltip += f"📊 Total: {total_pct:.1f}% | 🌡️ {temp:.1f}°C | ⚡ {power:.1f}W\n\n"
+        tooltip += f"📊 Total: {total_pct:.1f}%"
+
+        if temp is not None: tooltip += f" | 🌡️ {temp:.1f}°C"
+
+        if power is not None: tooltip += f" | ⚡ {power:.1f}W"
+
+        tooltip += "\n\n"
+
+        core_temp = "" if temp is None else f"  {temp:>2.0f}°c"
 
         
 
@@ -148,13 +166,13 @@ class CPUMonitor:
 
             l_idx = i
 
-            line = f"C{l_idx:02d}: {per_core_pct[l_idx]:>4.1f}%  {temp:>2.0f}°c"
+            line = f"C{l_idx:02d}: {per_core_pct[l_idx]:>4.1f}%{core_temp}"
 
             r_idx = i + half
 
             if r_idx < len(per_core_pct):
 
-                line += f"  |  C{r_idx:02d}: {per_core_pct[r_idx]:>4.1f}%  {temp:>2.0f}°c"
+                line += f"  |  C{r_idx:02d}: {per_core_pct[r_idx]:>4.1f}%{core_temp}"
 
             tooltip += line + "\n"
 
@@ -172,11 +190,15 @@ class CPUMonitor:
 
         
 
-        if temp > 80 or total_pct > 90: status = "critical"
+        # Sem sensor de temperatura, a cor segue só a carga.
 
-        elif temp > 70 or total_pct > 70: status = "warning"
+        heat = 0.0 if temp is None else temp
 
-        elif temp > 55 or total_pct > 40: status = "medium"
+        if heat > 80 or total_pct > 90: status = "critical"
+
+        elif heat > 70 or total_pct > 70: status = "warning"
+
+        elif heat > 55 or total_pct > 40: status = "medium"
 
         else: status = "good"
 
@@ -184,7 +206,11 @@ class CPUMonitor:
 
         # Watts de volta na Waybar aqui:
 
-        text = f"  {total_pct:.0f}% {temp:.0f}°C {power:.1f}W"
+        text = f"  {total_pct:.0f}%"
+
+        if temp is not None: text += f" {temp:.0f}°C"
+
+        if power is not None: text += f" {power:.1f}W"
 
         return {
 

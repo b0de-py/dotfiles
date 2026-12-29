@@ -9,8 +9,8 @@ The CPU Detailed Monitor is a comprehensive system monitoring widget for Waybar 
 ### Core Monitoring
 - **Total CPU Usage** - Real-time percentage with 2-second updates
 - **Per-Core Usage** - Individual usage for each CPU thread
-- **Temperature Monitoring** - CPU temperature with k10temp sensor support
-- **Power Consumption** - Dynamic power estimation based on CPU load (30W idle to 140W full load for Ryzen 5800X)
+- **Temperature Monitoring** - CPU temperature from the `k10temp` (AMD) or `coretemp` (Intel) sensor
+- **Power Consumption** - Real sensor when there is one; on the Ryzen 7 5800X only, an estimate based on CPU load. Hidden on other CPUs without a sensor
 
 ### Smart Status System
 - **Dynamic Status Classes** - CSS classes based on temperature and usage thresholds:
@@ -29,8 +29,8 @@ The CPU Detailed Monitor is a comprehensive system monitoring widget for Waybar 
 
 ### Data Sources
 - **CPU Statistics** - `/proc/stat` for core usage calculations
-- **Temperature** - `/sys/class/hwmon/*/temp1_input` (k10temp driver)
-- **Power** - `/sys/class/hwmon/*/power1_input` or dynamic estimation
+- **Temperature** - `/sys/class/hwmon/*/temp1_input` (k10temp driver) or the `Package id` sensor of coretemp
+- **Power** - `/sys/class/hwmon/*/power1_input`, or the 5800X estimate
 
 ### Performance Optimizations
 - **Minimal I/O** - Temperature caching reduces sensor polling
@@ -104,10 +104,10 @@ C02:  80.1%  68°c  |  C10:  71.8%  68°c
 ### Tested Hardware
 - **AMD Ryzen 5800X** - Primary development target
 - **AMD Ryzen Series** - Compatible with k10temp driver
-- **Intel CPUs** - Limited support (power estimation fallback)
+- **Intel CPUs** - Temperature from coretemp; no power reading without a sensor
 
 ### Sensor Requirements
-- **k10temp driver** for accurate AMD temperature readings
+- **k10temp driver** (AMD) or **coretemp driver** (Intel) for temperature readings
 - **hwmon power sensors** for real power consumption data
 - **Standard /proc/stat** interface (universal on Linux)
 
@@ -126,8 +126,8 @@ C02:  80.1%  68°c  |  C10:  71.8%  68°c
 ## Error Handling
 
 ### Graceful Fallbacks
-- Temperature sensor unavailable → Default 40°C
-- Power sensor unavailable → Dynamic estimation
+- Temperature sensor unavailable → temperature hidden, color follows the load only
+- Power sensor unavailable → estimate on the 5800X, hidden on other CPUs
 - CPU stats unavailable → 0% usage
 - Thread detection failure → 16 core default
 
@@ -166,13 +166,13 @@ if temp > 80 or total_pct > 90: status = "critical"
 - **Python 3** - Standard library only (no external packages)
 - **Linux /proc** - For CPU statistics
 - **hwmon kernel modules** - For temperature/power sensors
-- **k10temp driver** - For AMD CPU temperatures
+- **k10temp / coretemp driver** - For AMD / Intel CPU temperatures
 
 ## Troubleshooting
 
 ### Common Issues
-- **Temperature shows 40°C** - k10temp driver not loaded
-- **Power shows estimated values** - hwmon power sensor unavailable
+- **No temperature** - neither k10temp nor coretemp is loaded
+- **No power** - no hwmon power sensor, and the CPU is not a 5800X
 - **All zeros** - /proc/stat access permissions or hardware issues
 
 ### Debug Commands
@@ -180,8 +180,11 @@ if temp > 80 or total_pct > 90: status = "critical"
 # Check hwmon sensors
 ls /sys/class/hwmon/*/temp1_input
 
-# Verify k10temp
-cat /sys/class/hwmon/hwmon*/name | grep k10temp
+# Verify the temperature sensor
+grep -E "k10temp|coretemp" /sys/class/hwmon/hwmon*/name
+
+# Run the tests, with fake sensor folders
+python3 waybar/test_cpu_detailed.py
 
 # Test script manually
 python3 ~/.config/waybar/cpu-detailed.py
