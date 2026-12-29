@@ -37,10 +37,10 @@ mkdir -p "$work"
 
 PNG=(-define png:exclude-chunk=all)
 
-# Recolore uma imagem do tema (que usa a luminância do Tokyo Night) para o
-# amarelo, mantendo o canal alfa e o que for preto/transparente.
+# Recolore uma imagem do tema para o amarelo (a luminância vira intensidade, com
+# ganho 2 e corte em 1: rodar de novo sobre a própria saída dá o mesmo resultado).
 tint() {
-  magick "$1" -color-matrix '3x3: 0.378 0.743 0.144  0.298 0.586 0.113  0 0 0' "${PNG[@]}" "$2"
+  magick "$1" -color-matrix '3x3: 0.598 1.174 0.228  0.598 1.174 0.228  0.598 1.174 0.228' -clamp -color-matrix '3x3: 1 0 0  0 0.8 0  0 0 0' "${PNG[@]}" "$2"
 }
 
 # O Plymouth do Omarchy desenha a logo em 800 px de largura.
