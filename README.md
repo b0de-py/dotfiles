@@ -20,7 +20,7 @@ dotfiles/
 │   │   ├── ai-usage.qml          # Claude + Antigravity (gaveta no hover)
 │   │   ├── colored-command.qml   # Comando com cor por classe (CPU, clima)
 │   │   └── day-colored-command.qml # Calendário com o dia do mês colorido
-│   ├── plugins/fnzs.tray/        # Clone do tray com a setinha colada no Bluetooth
+│   ├── plugins/fnzs.tray/        # Clone do tray (base: Omarchy 4.6.3) com a setinha colada no Bluetooth
 │   ├── plugins/fnzs.clock/       # Clone do relógio: segundos e cor por período (manhã/tarde/noite)
 │   └── branding/                 # Logo B0DE (about.png/about.txt) e screensaver
 ├── omarchy-theme/                # Tema B0DE no boot, login e desligamento (Plymouth/SDDM, splash 4.6+, Limine) + hook
@@ -205,8 +205,23 @@ mkdir -p ~/.config/yamllint && cp yamllint/config ~/.config/yamllint/config
 O upgrade para o Quattro volta o navegador padrão para o Chromium, e o `omarchy default browser` não lista o Vivaldi. Defina direto pelo XDG:
 
 ```bash
-xdg-settings set default-web-browser vivaldi-stable.desktop
-xdg-mime default vivaldi-stable.desktop x-scheme-handler/mailto
+env -u BROWSER XDG_CURRENT_DESKTOP= xdg-settings set default-web-browser vivaldi-stable.desktop
+```
+
+```bash
+XDG_CURRENT_DESKTOP= xdg-mime default vivaldi-stable.desktop x-scheme-handler/mailto
+```
+
+No 4.6 os links passam primeiro pelo `omarchy-browser.desktop`, que abre o navegador escolhido no `~/.config/mimeapps.list`. Sem o `env`, o `xdg-settings` falha no meio e anota o próprio `omarchy-browser.desktop` no lugar do Vivaldi.
+
+Para conferir, o primeiro comando deve responder `vivaldi-stable.desktop`, e o segundo deve abrir a página no Vivaldi:
+
+```bash
+omarchy-cmd-default-browser
+```
+
+```bash
+xdg-open https://example.com
 ```
 
 ## Detalhes das customizações

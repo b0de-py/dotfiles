@@ -27,6 +27,8 @@ o.bind("SUPER + N", "Audio", "omarchy-shell shell toggle omarchy.audio")
 -- Launcher on SUPER + A, close window on SUPER + Q.
 hl.unbind("SUPER + SPACE") -- was: Omarchy menu
 hl.unbind("SUPER + W") -- was: Close window
+hl.unbind("SUPER + A") -- was: Select all (4.6+)
+hl.unbind("SUPER + Q") -- was: Close window (4.6+)
 o.bind("SUPER + A", "Launch apps", "omarchy-menu toggle apps")
 o.bind("SUPER + Q", "Close window", hl.dsp.window.close())
 
