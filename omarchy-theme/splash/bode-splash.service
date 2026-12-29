@@ -1,0 +1,15 @@
+[Unit]
+Description=Cores e logo B0DE no splash, login e desligamento do Omarchy
+After=local-fs.target
+# Trocar de tema várias vezes seguidas não pode bater no limite de partidas e
+# derrubar o bode-splash.path junto.
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/bode-splash/bode-splash-apply
+NoNewPrivileges=yes
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

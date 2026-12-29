@@ -1,0 +1,9 @@
+[Unit]
+Description=Vigia as cores do splash do Omarchy para manter as B0DE
+
+[Path]
+# É o último arquivo que o Omarchy grava ao trocar de tema.
+PathChanged=/var/lib/omarchy/login/colors
+
+[Install]
+WantedBy=paths.target

@@ -56,3 +56,10 @@ fi
 if $rebuild; then
   bode_rebuild_boot_images
 fi
+
+# Cores do splash novo (4.6+) e logo do desligamento. Depois de instalado, quem
+# mantém é o bode-splash.path; aqui só confere e conserta se algo sumiu.
+splash=$(dirname "$LOGO")/bode-splash.sh
+if [[ -x $splash ]]; then
+  "$splash" || echo "Aviso: as cores do splash ou a logo do desligamento não foram conferidas (motivo acima)." >&2
+fi
