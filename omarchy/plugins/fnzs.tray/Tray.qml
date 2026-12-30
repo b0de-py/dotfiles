@@ -47,9 +47,9 @@ BarWidget {
   readonly property bool holdOpen: trayMenuOpen || managePopupOpen || barDragging || (!!bar && bar.traySectionPopoutOpen === true)
   // The mark under the bar sits under the icon whose menu is open.
   readonly property Item openPanelIndicatorItem: trayMenuOpen ? activeTrayAnchor : null
-  // Expand briskly on hover and collapse slightly faster so the drawer stays crisp.
-  readonly property int expandDuration: 200
-  readonly property int collapseDuration: 135
+  // Same timing and curve as the ai-usage drawer, so both move alike.
+  readonly property int expandDuration: 600
+  readonly property int collapseDuration: 600
   readonly property bool drawerOpen: expanded || holdOpen
   property real revealProgress: 0
   readonly property real revealExtent: drawerExtent * revealProgress
@@ -273,8 +273,7 @@ BarWidget {
     id: revealAnimation
     target: root
     property: "revealProgress"
-    easing.type: Easing.Bezier
-    easing.bezierCurve: Style.easeOut
+    easing.type: Easing.OutCubic
   }
 
   // The section from `start`, `length` long along the bar, as far as the
