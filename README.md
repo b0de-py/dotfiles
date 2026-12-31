@@ -14,6 +14,7 @@ dotfiles/
 │   │   ├── looknfeel.lua         # Aparência geral (rounding)
 │   │   ├── monitors.lua          # Configuração dos monitores
 │   │   └── toggle-app.sh         # Teams e Spotify em drop-down (SUPER+SHIFT+T / M)
+│   ├── vivaldi-padrao.sh         # Vivaldi como navegador padrão, com lista reserva (--check só confere)
 │   ├── shell.json                # Layout da barra do shell do Omarchy
 │   ├── shell.toml                # Overrides do shell (fonte da barra e tela de bloqueio)
 │   ├── bar/modules/              # Módulos QML da barra
@@ -202,23 +203,23 @@ mkdir -p ~/.config/yamllint && cp yamllint/config ~/.config/yamllint/config
 
 ### Navegador padrão (Vivaldi)
 
-O upgrade para o Quattro volta o navegador padrão para o Chromium, e o `omarchy default browser` não lista o Vivaldi. Defina direto pelo XDG:
+O upgrade para o Quattro volta o navegador padrão para o de fábrica, e o `omarchy default browser` não lista o Vivaldi. O script define o Vivaldi (links e `mailto`) e pode ser rodado de novo quando quiser: só mexe no que estiver diferente, preserva as outras entradas e faz backup antes de mudar.
 
 ```bash
-env -u BROWSER XDG_CURRENT_DESKTOP= xdg-settings set default-web-browser vivaldi-stable.desktop
+./omarchy/vivaldi-padrao.sh
 ```
+
+Para só conferir, sem mudar nada:
 
 ```bash
-XDG_CURRENT_DESKTOP= xdg-mime default vivaldi-stable.desktop x-scheme-handler/mailto
+./omarchy/vivaldi-padrao.sh --check
 ```
 
-No 4.6 os links passam primeiro pelo `omarchy-browser.desktop`, que abre o navegador escolhido no `~/.config/mimeapps.list`. Sem o `env`, o `xdg-settings` falha no meio e anota o próprio `omarchy-browser.desktop` no lugar do Vivaldi.
+**Por que a escolha se perdia:** no 4.6 os links passam primeiro pelo `omarchy-browser.desktop`, que abre o navegador escolhido no `~/.config/mimeapps.list`. Quando o próprio Vivaldi tenta virar o padrão, ele chama o `xdg-settings` sem o ambiente que o script usa (`env -u BROWSER XDG_CURRENT_DESKTOP=`); o comando falha no meio e a linha do `http` some ou vira o próprio `omarchy-browser.desktop`. Sem ela, o Omarchy cai no navegador de fábrica. Por isso o script também grava uma lista reserva em `~/.local/share/applications/mimeapps.list`, que o Omarchy lê quando a principal não responde. Nesse caso o `--check` mostra um aviso na principal, mas os links continuam no Vivaldi.
 
-Para conferir, o primeiro comando deve responder `vivaldi-stable.desktop`, e o segundo deve abrir a página no Vivaldi:
+**Desative o aviso do Vivaldi** para ele parar de tentar: nas configurações, em "Navegador padrão", desmarque "Verificar ao iniciar", e não use o botão "Definir como navegador padrão".
 
-```bash
-omarchy-cmd-default-browser
-```
+Para testar, esta página deve abrir no Vivaldi:
 
 ```bash
 xdg-open https://example.com
